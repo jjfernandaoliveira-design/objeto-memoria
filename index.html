@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover" />
+  <script>
+    // iPhone/iPad dão zoom sozinhos ao tocar em campos com letra menor que 16px.
+    // maximum-scale=1 desliga só esse zoom automático; no iOS o zoom com dois dedos continua funcionando.
+    if (/iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)) {
+      document.querySelector('meta[name="viewport"]').setAttribute('content', 'width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover');
+    }
+  </script>
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Objeto Memória" />
+  <meta name="theme-color" content="#FAF7F0" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="apple-touch-icon.png" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23FAF7F0'/%3E%3Ccircle cx='32' cy='32' r='20' fill='none' stroke='%23B85D43' stroke-width='4'/%3E%3Ccircle cx='32' cy='32' r='6' fill='%23B85D43'/%3E%3C/svg%3E" />
+  <title>Objeto Memória — trajetória de vida</title>
+  <script>
+    window.__pendingModalCalls = window.__pendingModalCalls || [];
+    ['openPlannerModal', 'openInboxModal', 'openDrawer', 'toggleDirectEditMode', 'openGlobalSearchModal'].forEach(function (fnName) {
+      if (typeof window[fnName] !== 'function') {
+        window[fnName] = function () {
+          window.__pendingModalCalls.push({ fnName: fnName, args: Array.prototype.slice.call(arguments) });
+        };
+      }
+    });
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=IBM+Plex+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/app.css" />
+  <link rel="stylesheet" href="css/tailwind.css" />
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Top Minimal Header -->
+  <header id="appHeader" class="w-full px-5 sm:px-8 pt-5 pb-3 flex items-start justify-between gap-4 border-b border-sand/70 bg-cream/90 backdrop-blur-sm sticky top-0 z-30">
+    <div class="min-w-0 flex-1">
+      <div class="flex flex-wrap items-center gap-2 editorial-mono text-[10.5px] uppercase tracking-[0.16em] text-muted">
+        <span id="headerEyebrow" contenteditable="true" spellcheck="false" onblur="updateIdentityField('eyebrow', this.innerText.trim())" onkeydown="if(event.key==='Enter'){event.preventDefault();this.blur();}" title="Clique para editar" class="outline-none focus:bg-paper focus:px-1.5 focus:rounded cursor-text">CADERNO VIVO • ARTEFATO BIOGRÁFICO</span>
+        <span>•</span>
+        <span id="headerDateBadge">02 DEZ 2026</span>
+      </div>
+      <h1 class="editorial-serif text-2xl sm:text-3xl lg:text-[34px] font-semibold tracking-tight text-ink leading-tight mt-0.5 truncate">
+        <span id="headerMainTitle" contenteditable="true" spellcheck="false" onblur="updateIdentityField('title', this.innerText.trim())" onkeydown="if(event.key==='Enter'){event.preventDefault();this.blur();}" title="Clique para editar título" class="outline-none focus:bg-paper focus:px-1.5 focus:rounded cursor-text">Objeto Memória</span>
+        <span class="header-dash text-muted font-normal mx-1.5">—</span>
+        <span id="headerSubtitle" contenteditable="true" spellcheck="false" onblur="updateIdentityField('subtitle', this.innerText.trim())" onkeydown="if(event.key==='Enter'){event.preventDefault();this.blur();}" title="Clique para editar subtítulo" class="italic font-medium text-ink/85 outline-none focus:bg-paper focus:px-1.5 focus:rounded cursor-text">trajetória de vida</span>
+      </h1>
+    </div>
+
+    <div class="flex items-center gap-2 shrink-0 pt-1">
+      <button type="button" id="globalSearchBtn" onclick="openGlobalSearchModal()" title="Busca Global no Caderno Vivo (Ctrl+K)" class="tactile-btn px-3 py-2.5 rounded-full bg-paper border border-sand text-ink hover:border-ink/40 flex items-center gap-1.5 shadow-xs">
+        <svg class="w-4 h-4 text-ink" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="11" cy="11" r="8" />
+          <line x1="21" y1="21" x2="16.65" y2="16.65" />
+        </svg>
+        <span class="editorial-mono text-[11px] font-medium hidden md:inline">Buscar</span>
+      </button>
+
+      <button type="button" id="inboxQuickBtn" onclick="openInboxModal()" title="Inbox Universal — Captura Rápida (Post-it)" class="tactile-btn relative px-3.5 py-2.5 rounded-full bg-paper border border-sand text-ink hover:border-ink/40 flex items-center gap-2 shadow-xs">
+        <svg class="w-4 h-4 text-ink" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M15.5 3H5a2 2 0 0 0-2 2v14c0 1.1.9 2 2 2h14a2 2 0 0 0 2-2V8.5L15.5 3Z" />
+          <path d="M15 3v6h6" />
+        </svg>
+        <span class="editorial-mono text-[11px] font-medium tracking-wide">Inbox</span>
+        <span id="inboxCountBadge" class="px-1.5 py-0.5 rounded-full bg-ochre text-cream editorial-mono text-[10px] font-semibold">1</span>
+      </button>
+
+      <button type="button" id="studioQuickBtn" onclick="openDrawer('estudio', false)" title="Abrir Estúdio e Personalização do Mapa" class="tactile-btn w-10 h-10 rounded-full bg-paper border border-sand text-ink hover:border-ink/40 flex items-center justify-center shadow-xs">
+        <svg class="w-4 h-4 text-ink" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="3" />
+          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+        </svg>
+      </button>
+
+      <button type="button" id="editModeToggleBtn" onclick="toggleDirectEditMode()" title="Ativar/Desativar Edição Direta no Mapa" class="tactile-btn w-10 h-10 rounded-full border border-sand hover:border-ink/40 flex items-center justify-center shadow-xs bg-paper text-ink">
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M12 20h9" />
+          <path d="M16.5 3.5a2.121 2.121 0 1 1 3 3L7 19l-4 1 1-4L16.5 3.5z" />
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- Direct Edit Mode Banner -->
+  <div id="editModeBanner" class="hidden bg-terracotta text-cream px-5 py-2.5 flex flex-wrap items-center justify-between gap-3 text-xs">
+    <div class="flex items-center gap-2">
+      <span class="inline-block w-2 h-2 rounded-full bg-cream animate-pulse"></span>
+      <span class="editorial-mono uppercase tracking-wider font-semibold">Modo Edição Direta Ativo</span>
+      <span class="opacity-90 hidden md:inline">— Arraste nós, puxe as alças dos eixos (círculos) ou redimensione largura/altura das caixas de texto diretamente no mapa.</span>
+    </div>
+    <div class="flex items-center gap-2">
+      <button type="button" onclick="resetDirectEditDimensions()" class="px-3 py-1 rounded-full bg-cream/20 hover:bg-cream/30 editorial-mono text-[10.5px]">Resetar Tamanhos</button>
+      <button type="button" onclick="autoAlignNodes()" class="px-3 py-1 rounded-full bg-cream/20 hover:bg-cream/30 editorial-mono text-[10.5px]">Realinhar Mapa</button>
+      <button type="button" onclick="openDrawer('estudio', false)" class="px-3 py-1 rounded-full bg-cream text-terracotta font-semibold editorial-mono text-[10.5px]">Abrir Estúdio</button>
+      <button type="button" onclick="toggleDirectEditMode()" class="px-3 py-1 rounded-full border border-cream/50 hover:bg-cream/15 editorial-mono text-[10.5px]">Concluir</button>
+    </div>
+  </div>
+
+  <!-- Main Radial Map Canvas -->
+  <main id="appMain" class="flex-1 flex flex-col items-center justify-center px-3 sm:px-6 py-4 relative">
+    <div class="w-full max-w-6xl flex justify-center mb-3">
+      <div class="inline-flex items-center gap-1 p-1 rounded-full bg-paper border border-sand shadow-xs" role="tablist" aria-label="Visão">
+        <button type="button" data-view-btn="hoje" onclick="setAppView('hoje')" class="px-4 py-1.5 rounded-full editorial-mono text-[11px] font-semibold">Hoje</button>
+        <button type="button" data-view-btn="mapa" onclick="setAppView('mapa')" class="px-4 py-1.5 rounded-full editorial-mono text-[11px] font-semibold">Mapa</button>
+      </div>
+    </div>
+    <section id="todayView" class="hidden w-full max-w-6xl" aria-label="Hoje"></section>
+    <div id="mapContainer" class="w-full max-w-6xl flex-1 flex items-center justify-center relative">
+      <div id="mobileMapList" aria-label="Mapa Objeto Memória (lista)"></div>
+      <svg id="radialMapSvg" viewBox="0 0 1120 620" class="w-full h-auto max-h-[76vh] select-none overflow-visible" aria-label="Mapa Radial Objeto Memória"></svg>
+    </div>
+
+    <div id="bottomStatusBar" class="w-full max-w-6xl mt-2 pt-2.5 border-t border-sand/60 flex items-center justify-start pr-40 text-[11px] text-muted">
+      <div id="bottomStatusSummary" class="editorial-mono text-[11px] text-ink/80">Carregando caderno vivo...</div>
+    </div>
+  </main>
+
+  <!-- Floating Planner Button (Bottom-Right) -->
+  <button type="button" id="plannerQuickBtn" onclick="openPlannerModal('semana')" title="Abrir Planejador (Semana, Revisar, Histórico e Metas)" class="tactile-btn fixed bottom-5 right-5 z-30 px-4 py-3 rounded-full bg-terracotta text-cream border border-terracotta hover:opacity-95 flex items-center gap-2 shadow-lg">
+    <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
+      <line x1="16" y1="2" x2="16" y2="6" />
+      <line x1="8" y1="2" x2="8" y2="6" />
+      <line x1="3" y1="10" x2="21" y2="10" />
+    </svg>
+    <span class="editorial-mono text-xs font-semibold tracking-wide">Planejador</span>
+  </button>
+
+  <!-- Inline Node Quick-Edit Modal -->
+  <div id="quickNodeEditorModal" class="hidden fixed inset-0 z-50 bg-ink/35 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-md drawer-card p-5 shadow-xl space-y-4">
+      <div class="flex items-center justify-between border-b border-sand pb-3">
+        <div>
+          <span class="editorial-mono text-[10px] uppercase tracking-widest text-terracotta font-semibold">Edição Direta no Mapa</span>
+          <h3 id="quickEditorTitle" class="editorial-serif text-2xl font-semibold text-ink">Editar Eixo</h3>
+        </div>
+        <button type="button" onclick="closeQuickNodeEditor()" class="w-9 h-9 rounded-full bg-cream border border-sand flex items-center justify-center text-ink">✕</button>
+      </div>
+      <div id="quickEditorBody" class="space-y-3"></div>
+    </div>
+  </div>
+
+  <!-- Daily Check-in Modal -->
+  <div id="dailyCheckinModal" class="hidden fixed inset-0 z-50 bg-ink/35 backdrop-blur-sm flex items-center justify-center p-4">
+    <div id="dailyCheckinModalCard" class="w-full max-w-2xl max-h-[90vh] overflow-y-auto drawer-card p-5 sm:p-6 shadow-2xl space-y-4"></div>
+  </div>
+
+  <!-- Inbox Universal Post-it Modal -->
+  <div id="inboxQuickModal" class="hidden fixed inset-0 z-50 bg-ink/35 backdrop-blur-sm flex items-center justify-center p-4">
+    <div id="inboxModalCard" class="w-full max-w-xl max-h-[88vh] overflow-y-auto drawer-card p-5 sm:p-6 shadow-2xl space-y-4"></div>
+  </div>
+
+  <!-- Dedicated Planner Modal (Hoje, Semana, Revisar, Histórico, Metas) -->
+  <div id="dedicatedPlannerModal" class="hidden fixed inset-0 z-50 bg-ink/35 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5">
+    <div id="dedicatedPlannerCard" class="w-full max-w-4xl max-h-[90vh] overflow-y-auto drawer-card p-5 sm:p-6 shadow-2xl space-y-5"></div>
+  </div>
+
+  <!-- Global Search Modal (Ctrl+K) -->
+  <div id="globalSearchModal" class="hidden fixed inset-0 z-50 bg-ink/35 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5">
+    <div id="globalSearchCard" class="w-full max-w-2xl max-h-[88vh] overflow-y-auto drawer-card p-5 sm:p-6 shadow-2xl space-y-4"></div>
+  </div>
+
+  <!-- Blurred Backdrop for Side / Fullscreen Drawer -->
+  <div id="drawerBackdrop" onclick="closeDrawer()" class="hidden fixed inset-0 z-30 bg-ink/25 backdrop-blur-sm transition-opacity duration-200"></div>
+
+  <!-- Side / Fullscreen Drawer -->
+  <aside id="sideDrawer" class="fixed top-0 right-0 h-full bg-cream border-l border-sand shadow-2xl z-40 flex flex-col drawer-closed">
+    <div class="px-5 sm:px-7 py-4 border-b border-sand bg-paper/90 backdrop-blur-xs flex items-center justify-between gap-3 shrink-0">
+      <div class="min-w-0 flex-1">
+        <div class="flex items-center gap-2">
+          <span id="drawerColorDot" class="w-2.5 h-2.5 rounded-full bg-terracotta shrink-0"></span>
+          <span id="drawerEyebrow" contenteditable="true" spellcheck="false" onblur="handleDrawerHeaderEdit('eyebrow', this.innerText.trim())" onkeydown="if(event.key==='Enter'){event.preventDefault();this.blur();}" title="Clique para editar subtítulo do eixo" class="editorial-mono text-[10.5px] uppercase tracking-[0.15em] text-muted truncate outline-none focus:bg-cream focus:px-1.5 focus:rounded cursor-text">DOMÍNIO</span>
+        </div>
+        <h2 id="drawerTitle" contenteditable="true" spellcheck="false" onblur="handleDrawerHeaderEdit('title', this.innerText.trim())" onkeydown="if(event.key==='Enter'){event.preventDefault();this.blur();}" title="Clique para editar título do eixo" class="editorial-serif text-2xl sm:text-3xl font-semibold text-ink line-clamp-2 leading-tight mt-0.5 outline-none focus:bg-cream focus:px-1.5 focus:rounded cursor-text">Título</h2>
+      </div>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <button type="button" id="drawerEditModeBtn" onclick="toggleDirectEditMode()" title="Ativar/Desativar Edição Direta neste eixo" class="tactile-btn px-3 py-2 rounded-full bg-cream border border-sand text-ink hover:border-terracotta/50 flex items-center gap-1.5 editorial-mono text-[11px]">
+          <span>✎</span>
+          <span class="drawer-btn-label hidden sm:inline">Editar Eixo</span>
+        </button>
+
+        <button type="button" id="drawerExpandBtn" onclick="toggleDrawerFullscreen()" title="Alternar Meia Tela / Tela Cheia" class="tactile-btn px-3 py-2 rounded-full bg-cream border border-sand text-ink hover:border-terracotta/50 flex items-center gap-1.5 editorial-mono text-[11px]">
+          <span id="drawerExpandIcon">⛶</span>
+          <span id="drawerExpandLabel" class="drawer-btn-label hidden sm:inline">Tela Cheia</span>
+        </button>
+
+        <button type="button" onclick="closeDrawer()" title="Fechar Painel" class="tactile-btn w-10 h-10 rounded-full bg-cream border border-sand text-ink hover:bg-terracotta hover:text-cream hover:border-terracotta flex items-center justify-center font-medium">
+          ✕
+        </button>
+      </div>
+    </div>
+
+    <div id="drawerBody" class="flex-1 overflow-y-auto px-5 sm:px-7 py-5 space-y-5"></div>
+  </aside>
+
+  <!-- Toast Notification -->
+  <div id="toastBanner" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-full bg-ink text-cream editorial-mono text-xs shadow-lg pointer-events-none transition-opacity duration-200 opacity-0"></div>
+
+  <!-- Hidden File Input for JSON Import -->
+  <input type="file" id="jsonImportInput" accept=".json,application/json" class="hidden" onchange="handleJsonImportFile(event)" />
+
+  <!-- scripts clássicos, nesta ordem: cada um usa o que os anteriores definiram -->
+  <script src="data/calendario.js"></script>
+  <script src="js/config.js"></script>
+  <script src="js/logica.js"></script>
+  <script src="js/estado.js"></script>
+  <script src="js/armazenamento.js"></script>
+  <script src="js/sincronizacao.js"></script>
+  <script src="js/interface.js"></script>
+  <script src="data/trilha-ingles.js"></script>
+  <script src="js/mapa.js"></script>
+  <script src="js/planejador.js"></script>
+  <script src="js/inbox.js"></script>
+  <script src="js/paineis.js"></script>
+  <script src="js/busca.js"></script>
+  <script src="js/hoje.js"></script>
+  <script src="js/ingles.js"></script>
+  <script src="js/prazos.js"></script>
+  <script src="js/acoes.js"></script>
+  <script src="js/inicio.js"></script>
+</body>
+</html>

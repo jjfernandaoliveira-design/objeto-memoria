@@ -1,0 +1,12 @@
+{
+  "name": "objeto-memoria",
+  "private": true,
+  "description": "Caderno vivo e artefato biográfico",
+  "scripts": {
+    "css": "tailwindcss -i css/tailwind.src.css -o css/tailwind.css --minify",
+    "test": "node --test Objeto_Memoria_Integrada.test.js"
+  },
+  "devDependencies": {
+    "tailwindcss": "^3.4.17"
+  }
+}
