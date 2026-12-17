@@ -1,0 +1,4 @@
+/* Fonte do css/tailwind.css (não edite o arquivo gerado). Para regerar: npm run css */
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
